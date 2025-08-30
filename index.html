@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عيوووشتي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap');
+        
+        body {
+            position: relative;
+            overflow-x: hidden;
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #ffeef8 100%);
+            min-height: 100vh;
+        }
+        
+        /* منع التحديد النصي في جميع أنحاء الموقع */
+        * {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+        
+        .heart {
+            animation: heartbeat 1.5s infinite;
+        }
+        
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            25% { transform: scale(1.1); }
+            50% { transform: scale(1); }
+            75% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .message-box {
+            box-shadow: 0 10px 30px rgba(255, 105, 180, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .message-box::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border: 2px dashed rgba(255, 105, 180, 0.3);
+            border-radius: 12px;
+            pointer-events: none;
+        }
+        
+        .message-box::after {
+            content: "❤";
+            position: absolute;
+            font-size: 20px;
+            color: rgba(255, 105, 180, 0.5);
+            animation: cornerHearts 8s linear infinite;
+        }
+        
+        @keyframes cornerHearts {
+            0% { top: 10px; left: 10px; }
+            25% { top: 10px; right: 10px; left: auto; }
+            50% { bottom: 10px; right: 10px; top: auto; }
+            75% { bottom: 10px; left: 10px; right: auto; }
+            100% { top: 10px; left: 10px; }
+        }
+        
+        .btn-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .btn-hover:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(255, 105, 180, 0.3);
+        }
+        
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* NOTE: تم حذف CSS الخاص بالقلوب العائمة الخلفية نهائياً */
+        
+        .star {
+            position: absolute;
+            background-color: #fff;
+            border-radius: 50%;
+            animation: twinkle var(--duration) infinite ease-in-out;
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 1; }
+        }
+        
+        .music-control {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(255,255,255,0.8);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+        
+        .hidden-message {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            background: rgba(255,255,255,0.9);
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.5s ease;
+            max-width: 250px;
+            text-align: center;
+        }
+        
+        .show-message {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        @keyframes fadeKiss {
+            0% {
+                transform: translate(-50%, -50%) scale(0.5);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(2);
+                opacity: 0;
+            }
+        }
+        
+        /* أنماط العد التنازلي المضافة */
+        .countdown-item {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+        }
+        
+        .countdown-number {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            flex: 1;
+        }
+        
+        .countdown-label {
+            margin-top: auto;
+            padding-bottom: 8px;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+    <!-- Stars Background (بدون قلوب عائمة) -->
+    <div class="stars" id="stars"></div>
+    
+    <!-- Music Control -->
+    <div class="music-control" id="musicControl">
+        <i class="fas fa-music text-pink-500 text-xl"></i>
+        <!-- ملف الموسيقى المحلي باسم love.mp3 -->
+        <audio id="bgMusic" loop>
+            <source src="love.mp3" type="audio/mpeg">
+        </audio>
+    </div>
+    
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <header class="text-center mb-12">
+            <div class="heart floating inline-block text-6xl text-pink-500 mb-4">
+                <i class="fas fa-heart"></i>
+            </div>
+            <h1 class="text-4xl md:text-5xl font-bold text-pink-600 mb-2 animate-pulse" style="text-shadow: 0 0 10px rgba(255,105,180,0.5), 0 0 20px rgba(255,105,180,0.3);">الكتكووتا ديالييي</h1>
+            <p class="text-xl text-pink-400">تا حاجة فالدنيا ما تقدر توصف حبي ليك</p>
+        </header>
+        
+        <!-- Main Content -->
+        <main>
+            <!-- Love Message -->
+            <div class="message-box bg-white rounded-xl p-8 mb-12 max-w-3xl mx-auto">
+                <div class="text-center mb-6">
+                    <i class="fas fa-quote-left text-3xl text-pink-300 opacity-50"></i>
+                </div>
+                <p class="text-2xl leading-relaxed text-center mb-6 text-gray-700">
+                    بمناسبة شهريين وأناا مع معاك أعمريييي وليت كنبغييك بزاااف لدرجة منقدرش نخليييك والله ومستحيل يجي نهار ونفكر نتفارق معاك، وليييييت نبغييك كتر من راسي والحمد لله تلاقينا أنا وياك كانت أحسن صدفة فحياتي ومستحيل نقدر نبدلك بحتى حاجة فالدنيا، ونتمنى نكملو حياتنا أنا وياك 😭💗
+                </p>
+                <div class="text-center">
+                    <i class="fas fa-quote-right text-3xl text-pink-300 opacity-50"></i>
+                </div>
+            </div>
+            
+            <!-- Reasons I Love You -->
+            <div class="mb-16">
+                <h2 class="text-3xl font-bold text-center text-pink-600 mb-8">علاش نبغيك؟</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow">
+                        <div class="text-pink-500 text-3xl mb-4">
+                            <i class="fas fa-smile"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2 text-pink-600">ضرييفة</h3>
+                        <p class="text-gray-600">ديما نضحكو أنا وياك وندويو أنا وياك وديما كتكوني ضرييية معايا</p>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow">
+                        <div class="text-pink-500 text-3xl mb-4">
+                            <i class="fas fa-hand-holding-heart"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2 text-pink-600">حنيينة</h3>
+                        <p class="text-gray-600">ديمااا تبغي لياا الخير وتهتمي بياا واخا تكوني مقلقة مني</p>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow">
+                        <div class="text-pink-500 text-3xl mb-4">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2 text-pink-600">هبييلة</h3>
+                        <p class="text-gray-600">كتفكري بواحد الطريقة زويينة وكتجي معاك يا الهبيييلة ديالي</p>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow">
+                        <div class="text-pink-500 text-3xl mb-4">
+                            <i class="fas fa-moon"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2 text-pink-600">الحضور ديالك</h3>
+                        <p class="text-gray-600">غير ملي كنشوفك داخلا لإنستا كنحس بك معايا وخا مندويوش</p>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow">
+                        <div class="text-pink-500 text-3xl mb-4">
+                            <i class="fas fa-laugh-beam"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2 text-pink-600">الشخصية ديالك</h3>
+                        <p class="text-gray-600">كلشي فك زوين فشخصيتك خصوصا كيفاش كتعبري علا المشاعر والعاطفة ديالك</p>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow">
+                        <div class="text-pink-500 text-3xl mb-4">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2 text-pink-600">حبك لياا</h3>
+                        <p class="text-gray-600">الحب ديالك ليا هو أكثر حاجة كتفرحني فحياتي وكتخليني فرحان النهار كامل</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Love Letter -->
+            <div class="bg-white rounded-xl p-8 mb-12 max-w-3xl mx-auto message-box">
+                <h2 class="text-3xl font-bold text-center text-pink-600 mb-8">عيووشتي</h2>
+                <div class="space-y-4 text-lg text-gray-700 leading-relaxed">
+                    <p>الحبييبة ديالي</p>
+                    <p>راكي غالية عليا بزاااااف ونموووت علك وكنحاول ديما عمرني نقلقك حيت مستحيل نصبر على فراقك</p>
+                    <p>وعد مني عمرني نخليك أعمرييي ونبقا معاك نعيشو أنا وياك الخيبة والزينة حيت وليت نبغيك لواحد الدرجة ماشي عادية وكنتمنى تكوني تا نتي بغيتي تكملي معايا حياتك نعيشو أنا وياااك ونموتو أنا وياااك</p>
+                    <P>وعالأقل إلا كنتي ناوية متكمليش معايا حياتك وغير كدوزي معايا الوقت و ممكن تبغي واحد ٱخر فالمستقبل قوليها لياا داباا باش نعرف</P>
+                    <P>ولا كنتي خايفة نخونك شي نهار ولا ممكن نبغي وحدة ٱخرى من غيرك بغيت نقول لك بلي هاد الهدرة عمرها تكون، أنا نبغيك نتي ومستحيل نلدلك بوحدة ٱخرى</P>
+                    <P>لـَو مالَ قلَبي عَن هواڪِ نزعتهُ وَشࢪيتُ قلـباً في هواڪِ يذوبُ، ٱيـاتُ حبڪِ في فؤادِي أحـكمَـتُ ومن قالَ أنيِ عن هواڪِ أتوب؟</p>
+                    <p class="text-right font-bold text-pink-600 mt-6">بغييتك من قلبي...</p>
+                </div>
+            </div>
+            
+            <!-- Interactive Love Button -->
+            <div class="text-center mb-16">
+                <button id="loveButton" class="btn-hover bg-gradient-to-r from-pink-500 to-pink-600 text-white text-xl font-bold py-4 px-8 rounded-full shadow-lg">
+                    إضغطي هنا باش تعرفي شحال نبغيك <i class="fas fa-heart ml-2"></i>
+                </button>
+                <div id="loveMessage" class="mt-4 text-xl text-pink-600 font-semibold hidden"></div>
+
+                <!-- BEGIN: مقياس حبي المدموج أسفل الزر كما طلبت -->
+                <div class="max-w-md w-full bg-white rounded-xl shadow-md overflow-hidden mx-auto mt-8">
+                    <div class="p-8">
+                        <div class="text-center">
+                            <h3 class="text-2xl font-bold text-pink-600 mb-2">مقياس حبي ليك</h3>
+                            <p class="text-gray-600 mb-6">إضغطي على القلب باش تعرفي شحال نبغيك</p>
+                            
+                            <div class="relative">
+                                <div id="love-meter" class="h-4 bg-gray-200 rounded-full mb-4 overflow-hidden">
+                                    <div id="love-progress" class="h-full bg-gradient-to-r from-pink-400 to-red-500 rounded-full" style="width: 0%"></div>
+                                </div>
+                                <div id="love-percentage" class="text-3xl font-bold text-pink-600 mb-6">0%</div>
+                                
+                                <button id="love-btn" class="heart floating w-20 h-20 bg-red-500 rounded-full flex items-center justify-center mx-auto shadow-lg hover:shadow-xl transition-all">
+                                    <i class="fas fa-heart text-white text-3xl"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- END: مقياس حبي -->
+            </div>
+            
+            <!-- Memories Section -->
+            <div class="bg-white rounded-xl p-8 mb-12 max-w-3xl mx-auto message-box">
+                <h2 class="text-3xl font-bold text-center text-pink-600 mb-8">ذكرياتنا</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-pink-50 p-6 rounded-lg">
+                        <div class="text-pink-500 text-2xl mb-3">
+                            <i class="fas fa-calendar-heart"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2 text-pink-600">أول لقاء</h3>
+                        <p class="text-gray-600">ذاك النهار اللي تلاقينا فيه بالصدفة أول مرة… من هاديك اللحظة حسّيت بلي نتي البنت اللي نقلب عليها</p>
+                    </div>
+                    
+                    <div class="bg-pink-50 p-6 rounded-lg">
+                        <div class="text-pink-500 text-2xl mb-3">
+                            <i class="fas fa-laugh-squint"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2 text-pink-600">ضحكاتنا</h3>
+                        <p class="text-gray-600">كل اللحظات اللي نضحكو فيها أنا وياك على موضوع ولا على ريل وندويو على أي حاجة بجوج</p>
+                    </div>
+                    
+                    <div class="bg-pink-50 p-6 rounded-lg">
+                        <div class="text-pink-500 text-2xl mb-3">
+                            <i class="fas fa-hands-helping"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2 text-pink-600">مشاعرنا</h3>
+                        <p class="text-gray-600">كل مرة دوينا فيها على المشاعر ديالنا وعبرنا فيها على الحب ديالنا وكل مرة عطيتيني بوسة كتبقا ذكرى زوين عمرني نساها</p>
+                    </div>
+                    
+                    <div class="bg-pink-50 p-6 rounded-lg">
+                        <div class="text-pink-500 text-2xl mb-3">
+                            <i class="fas fa-sun"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2 text-pink-600">صباحاتنا</h3>
+                        <p class="text-gray-600">الميساجات اللي تبعتي ليا كل الصباح تخليني نبدا النهار فرحااان ونفكر فيك كل دقيقة</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Countdown Section - المضافة بعد الذكريات -->
+            <div class="bg-white rounded-xl p-8 mb-12 max-w-3xl mx-auto message-box">
+                <h2 class="text-3xl font-bold text-center text-pink-600 mb-8">العد التنازلي للنهار اللي نتلاقاو فيه</h2>
+                <div class="text-center mb-8">
+                    <h3 class="text-2xl font-semibold text-pink-600 mb-2">موعدنا القادم</h3>
+                    <p class="text-gray-600">تاريخ الحدث: 8 نوفمبر 2029</p>
+                </div>
+                <div class="grid grid-cols-4 gap-4 text-center" style="height: 140px;">
+                    <div class="countdown-item p-4">
+                        <div class="countdown-number">
+                            <div class="text-3xl font-bold text-pink-600" id="days">00</div>
+                        </div>
+                        <div class="countdown-label text-gray-600">أيام</div>
+                    </div>
+                    <div class="countdown-item p-4">
+                        <div class="countdown-number">
+                            <div class="text-3xl font-bold text-pink-600" id="hours">00</div>
+                        </div>
+                        <div class="countdown-label text-gray-600">ساعات</div>
+                    </div>
+                    <div class="countdown-item p-4">
+                        <div class="countdown-number">
+                            <div class="text-3xl font-bold text-pink-600" id="minutes">00</div>
+                        </div>
+                        <div class="countdown-label text-gray-600">دقائق</div>
+                    </div>
+                    <div class="countdown-item p-4">
+                        <div class="countdown-number">
+                            <div class="text-3xl font-bold text-pink-600" id="seconds">00</div>
+                        </div>
+                        <div class="countdown-label text-gray-600">ثواني</div>
+                    </div>
+                </div>
+                <div class="mt-8 text-center">
+                    <p class="text-lg text-gray-700">مش قادر نستنى عمريييييي!</p>
+                </div>
+            </div>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="text-center py-8 text-gray-600">
+            <div class="heart inline-block text-4xl text-pink-500 mb-4">
+                <i class="fas fa-heart"></i>
+            </div>
+            <p>نموووووت علك</p>
+        </footer>
+    </div>
+
+    <script>
+        // Create stars background (بدون قلوب عائمة)
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 100;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                
+                const size = Math.random() * 3;
+                const duration = 2 + Math.random() * 3;
+                const delay = Math.random() * 5;
+                
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 100}%`;
+                star.style.setProperty('--duration', `${duration}s`);
+                star.style.animationDelay = `${delay}s`;
+                
+                starsContainer.appendChild(star);
+            }
+        }
+        
+        // Create kiss effect
+        document.addEventListener('click', function(e) {
+            const kiss = document.createElement('div');
+            kiss.className = 'kiss-effect';
+            kiss.innerHTML = '💋';
+            kiss.style.position = 'absolute';
+            kiss.style.left = e.clientX + 'px';
+            kiss.style.top = e.clientY + 'px';
+            kiss.style.fontSize = '30px';
+            kiss.style.transform = 'translate(-50%, -50%)';
+            kiss.style.animation = 'fadeKiss 1.5s forwards';
+            document.body.appendChild(kiss);
+            
+            setTimeout(() => {
+                kiss.remove();
+            }, 1500);
+        });
+        
+        // Music control
+        const musicControl = document.getElementById('musicControl');
+        const bgMusic = document.getElementById('bgMusic');
+        let isPlaying = false;
+        
+        musicControl.addEventListener('click', function() {
+            if (isPlaying) {
+                bgMusic.pause();
+                musicControl.innerHTML = '<i class="fas fa-music text-pink-500 text-xl"></i>';
+            } else {
+                bgMusic.play();
+                musicControl.innerHTML = '<i class="fas fa-pause text-pink-500 text-xl"></i>';
+            }
+            isPlaying = !isPlaying;
+        });
+        
+        // Initialize effects (بدون إنشاء قلوب عائمة)
+        window.onload = function() {
+            createStars();
+            // سابقًا كان يُستدعى createFloatingHearts(); — تمت إزالته كما طلبت.
+        };
+        
+        // Interactive Love Button
+        const loveButton = document.getElementById('loveButton');
+        const loveMessage = document.getElementById('loveMessage');
+        
+        const loveMessagesArr = [
+            "نحبك أكثر من النجوم لي كاينين فالسماء!",
+            "حبك ما يتقاس بحتى حاجة!",
+            "نحبك حتى ما لا نهاية و حتى بعد ما لا نهاية!",
+            "حبك أكبر من كل الهضرة و كل الكلمات!",
+            "نحبك أكثر مما تقدري تتخيلي!",
+            "حبك هو أروع حاجة صراتلي فحياتي!",
+            "نحبك أكثر من أي حاجة فهاد العالم!",
+            "ما كاينش ميزان يوزن حبي ليك، خاطرو بلا حدود!"
+        ];
+        
+        loveButton.addEventListener('click', function() {
+            loveMessage.classList.remove('hidden');
+            const randomMessage = loveMessagesArr[Math.floor(Math.random() * loveMessagesArr.length)];
+            loveMessage.textContent = randomMessage;
+            // تمت إزالة تأثير 'انبعاث القلوب' عند الضغط لتفادي ظهور أي قلوب برمجية
+        });
+
+        // --- Typewriter effect (الكتابة التدريجية البطيئة والرومانسية) ---
+        // لا يغير شيئًا في HTML أو التنسيقات؛ فقط يقرأ النص الأصلي ويعيد كتابته تدريجيًا.
+        document.addEventListener('DOMContentLoaded', function () {
+            const target = document.querySelector('.message-box .text-2xl.leading-relaxed.text-center.mb-6.text-gray-700');
+            if (!target) return;
+            const fullText = target.textContent.trim();
+            target.textContent = '';
+            let i = 0;
+            const speed = 100; // 100ms = ببطء رومانسي
+            function type() {
+                if (i <= fullText.length) {
+                    target.textContent = fullText.slice(0, i);
+                    i++;
+                    setTimeout(type, speed);
+                }
+            }
+            type();
+        });
+
+        // === مقياس الحب (Love Meter) المدموج أسفل الزر ===
+        (function() {
+            let loveLevel = 0;
+            const loveBtn = document.getElementById('love-btn');
+            const loveProgress = document.getElementById('love-progress');
+            const lovePercentage = document.getElementById('love-percentage');
+            
+            if (!loveBtn || !loveProgress || !lovePercentage) return;
+            
+            loveBtn.addEventListener('click', function() {
+                if (loveLevel < 100) {
+                    loveLevel += 10;
+                    if (loveLevel > 100) loveLevel = 100;
+                    
+                    loveProgress.style.width = `${loveLevel}%`;
+                    lovePercentage.textContent = `${loveLevel}%`;
+                    
+                    // Change heart color as love increases
+                    if (loveLevel >= 80) {
+                        loveBtn.classList.remove('bg-red-500');
+                        loveBtn.classList.add('bg-red-600');
+                    } else if (loveLevel >= 50) {
+                        loveBtn.classList.remove('bg-red-400');
+                        loveBtn.classList.add('bg-red-500');
+                    }
+                    
+                    // Make heart pulse when clicked (Tailwind animate-ping)
+                    loveBtn.classList.add('animate-ping');
+                    setTimeout(() => {
+                        loveBtn.classList.remove('animate-ping');
+                    }, 300);
+                } else {
+                    lovePercentage.textContent = "∞%";
+                    lovePercentage.classList.add('text-red-600');
+                }
+            });
+        })();
+
+        // === كود العد التنازلي المدمج ===
+        function updateCountdown() {
+            const eventDate = new Date('November 8, 2029 00:00:00').getTime();
+            const now = new Date().getTime();
+            const distance = eventDate - now;
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById('days').textContent = days.toString().padStart(2, '0');
+            document.getElementById('hours').textContent = hours.toString().padStart(2, '0');
+            document.getElementById('minutes').textContent = minutes.toString().padStart(2, '0');
+            document.getElementById('seconds').textContent = seconds.toString().padStart(2, '0');
+        }
+
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+    </script>
+</body>
+</html>
